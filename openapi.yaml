@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info:
+  title: Moodle Status Bridge
+  description: 讓 GPT 讀取使用者已綁定的學校 Moodle 課程與待辦作業狀態
+  version: 1.0.0
+servers:
+  - url: https://moodle-gpt-bridge.tcu-fly.workers.dev
+paths:
+  /status:
+    get:
+      operationId: getMoodleStatus
+      summary: 取得使用者的 Moodle 進行中課程與即將到期的作業/活動
+      parameters:
+        - name: token
+          in: query
+          required: true
+          description: 使用者透過 Chrome 擴充功能取得的一鍵綁定碼
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 成功取得 Moodle 狀態
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  syncedAt:
+                    type: string
+                  upcomingEvents:
+                    type: array
+                    items:
+                      type: object
+                  inProgressCourses:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          description: Moodle 登入已過期，需請使用者重新用 Chrome 擴充功能綁定

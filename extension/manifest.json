@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Moodle GPT 一鍵綁定助手",
+  "version": "1.1.0",
+  "description": "安裝後引導建立個人免費雲端橋樑，並一鍵將 Moodle 工作階段同步給 GPT 讀取。",
+  "permissions": [
+    "cookies",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.edu.tw/*",
+    "https://*.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "綁定 Moodle 到 GPT"
+  }
+}

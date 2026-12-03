@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <title>Moodle ➔ AI 課業小幫手｜使用指南</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 16px;
+      background: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #475569;
+      margin-bottom: 24px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .step-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px 0;
+    }
+    ol, ul {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.75;
+      font-size: 14px;
+      color: #334155;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .token-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #065f46;
+      display: none;
+    }
+    .token-box code {
+      display: block;
+      margin-top: 6px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      color: #0f172a;
+      word-break: break-all;
+      user-select: all;
+    }
+    .prompt-box {
+      margin-top: 10px;
+      padding: 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+    .status-msg {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 Moodle ➔ AI 課業小幫手｜使用指南</h1>
+    <p class="subtitle">只要 3 個步驟，免開電腦就能每 30 分鐘自動把「作業死線、詳細說明、缺交提醒」與「老師簡報」同步到你的 Google 雲端硬碟，讓 ChatGPT 與 Gemini 直接讀取！</p>
+
+    <!-- Step 1 -->
+    <div class="card">
+      <span class="step-badge">STEP 1</span>
+      <h2>一鍵綁定學校 Moodle 取得綁定碼</h2>
+      <ol>
+        <li>開一個新分頁，用學校帳號登入 <strong>Moodle 首頁</strong>（例如 <code>moodle.tcu.edu.tw</code>）。</li>
+        <li>點擊瀏覽器右上角的 <strong>「Moodle GPT 一鍵綁定助手」</strong> 圖示。</li>
+        <li>按下 <strong>「1️⃣ 一鍵綁定目前 Moodle」</strong>，即可獲得專屬綁定碼。</li>
+      </ol>
+      <div id="tokenBox" class="token-box">
+        ✅ 你已完成綁定！目前的專屬綁定碼：
+        <code id="tokenText"></code>
+        <button id="copyTokenBtn" class="btn btn-secondary">📋 一鍵複製綁定碼</button>
+        <div id="copyTokenMsg" class="status-msg"></div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="card">
+      <span class="step-badge">STEP 2</span>
+      <h2>開啟 Google 雲端同步網頁（自動寫入作業與簡報）</h2>
+      <ol>
+        <li>點擊下方按鈕前往同步設定頁（建議使用<strong>個人 <code>@gmail.com</code></strong> 登入授權）。</li>
+        <li>貼上剛剛複製的<strong>綁定碼</strong>，按下 <strong>「開始同步 / 立即更新」</strong>。</li>
+        <li>完成後，你的 Google 雲端硬碟會出現 <strong>「<code>Moodle最新狀態</code>」</strong> 文件與 <strong>「<code>Moodle課程資料</code>」</strong> 簡報資料夾，之後每 30 分鐘自動更新。</li>
+      </ol>
+      <div class="row">
+        <a id="openGasLink" class="btn btn-primary" href="#" target="_blank" rel="noopener">☁️ 前往 Google 雲端同步網頁 ↗</a>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="card">
+      <span class="step-badge">STEP 3</span>
+      <h2>向 ChatGPT 或 Gemini 提問</h2>
+      <ul>
+        <li><strong>ChatGPT：</strong> 到左側「外掛程式」點 <strong>Google Drive</strong> 旁的 <strong><code>+</code></strong> 完成授權，就能直接呼叫雲端硬碟資料。</li>
+        <li><strong>Gemini：</strong> 確認設定已開啟 <strong>Google Workspace</strong> 擴充功能，網頁與手機 App 皆可直接讀取。</li>
+      </ul>
+      <div class="prompt-box" id="promptSample"></div>
+      <div class="row">
+        <button id="copyPromptBtn" class="btn btn-secondary">📋 複製提問範例</button>
+        <a class="btn btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener">🚀 打開 ChatGPT</a>
+        <a class="btn btn-secondary" href="https://gemini.google.com/" target="_blank" rel="noopener">✨ 打開 Gemini</a>
+      </div>
+      <div id="copyPromptMsg" class="status-msg"></div>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

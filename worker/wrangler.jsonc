@@ -1,0 +1,28 @@
+{
+  "$schema": "../cihang-site/node_modules/wrangler/config-schema.json",
+  "name": "moodle-gpt-bridge",
+  "main": "index.js",
+  "compatibility_date": "2026-11-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "MOODLE_KV",
+      "id": "5847e9823df84c189391c7fb9136be48"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  }
+}

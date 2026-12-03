@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moodle ➔ Gemini 雲端同步</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      max-width: 480px;
+      width: 100%;
+      padding: 28px;
+    }
+    h2 { margin-top: 0; font-size: 20px; color: #111827; }
+    p.desc { font-size: 14px; color: #4b5563; line-height: 1.5; }
+    .status-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 16px 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-on { background: #dcfce7; color: #166534; }
+    .badge-off { background: #fee2e2; color: #991b1b; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .btn-group { display: flex; gap: 10px; }
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    #msg {
+      margin-top: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px;
+      border-radius: 6px;
+      display: none;
+    }
+    .msg-ok { background: #ecfdf5; color: #065f46; display: block !important; }
+    .msg-err { background: #fef2f2; color: #991b1b; display: block !important; }
+    a { color: #2563eb; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Moodle 最新狀態 ➔ Google 雲端硬碟</h2>
+    <p class="desc">
+      貼上 Chrome 擴充功能產生的 <b>apiToken</b>，系統將每 30 分鐘自動把最新作業與課程覆寫至你雲端硬碟的「<b>Moodle最新狀態</b>」文件中。
+    </p>
+
+    <div class="status-box" id="statusBox">
+      載入狀態中...
+    </div>
+
+    <label for="tokenInput">貼上你的 apiToken</label>
+    <input type="text" id="tokenInput" placeholder="例如：6f2a1b3c-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+
+    <div class="btn-group">
+      <button class="btn-primary" id="startBtn" onclick="handleStart()">開始同步 / 立即更新</button>
+      <button class="btn-danger" id="stopBtn" onclick="handleStop()">停止排程</button>
+    </div>
+
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    window.onload = refreshStatus;
+
+    function refreshStatus() {
+      google.script.run.withSuccessHandler(res => {
+        const box = document.getElementById("statusBox");
+        const badge = res.hasSchedule
+          ? '<span class="badge badge-on">自動同步中 (每 30 分鐘)</span>'
+          : '<span class="badge badge-off">未啟用排程</span>';
+        const docLink = res.docUrl
+          ? `<br>目標文件：<a href="${res.docUrl}" target="_blank">開啟「Moodle最新狀態」↗</a>`
+          : "";
+        const tokenInfo = res.hasToken ? `<br>目前 Token：<code>${res.maskedToken}</code>` : "";
+
+        box.innerHTML = `排程狀態：${badge}${tokenInfo}${docLink}`;
+      }).getUserStatus();
+    }
+
+    function handleStart() {
+      const token = document.getElementById("tokenInput").value;
+      const msg = document.getElementById("msg");
+      setLoading(true);
+      msg.className = "";
+      msg.style.display = "none";
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setLoading(false);
+          msg.className = "msg-ok";
+          msg.innerHTML = `${res.message}<br>更新時間：${res.updatedAt}<br><a href="${res.docUrl}" target="_blank">點此查看你的雲端硬碟文件 ↗</a>`;
+          document.getElementById("tokenInput").value = "";
+          refreshStatus();
+        })
+        .withFailureHandler(err => {
+          setLoading(false);
+          msg.className = "msg-err";
+          msg.textContent = "發生錯誤：" + err.message;
+        })
+        .startSync(token);
+    }
+
+    function handleStop() {
+      if (!confirm("確定要停止自動同步並清除 Token 嗎？")) return;
+      const msg = document.getElementById("msg");
+      setLoading(true);
+
+      google.script.run
+        .withSuccessHandler(resText => {
+          setLoading(false);
+          msg.className = "msg-ok";
+          msg.textContent = resText;
+          refreshStatus();
+        })
+        .withFailureHandler(err => {
+          setLoading(false);
+          msg.className = "msg-err";
+          msg.textContent = "發生錯誤：" + err.message;
+        })
+        .stopSync();
+    }
+
+    function setLoading(isLoading) {
+      document.getElementById("startBtn").disabled = isLoading;
+      document.getElementById("stopBtn").disabled = isLoading;
+    }
+  </script>
+</body>
+</html>

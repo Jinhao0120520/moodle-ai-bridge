@@ -1,0 +1,19 @@
+{
+  "name": "moodle-gpt-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "check": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.33.0",
+    "zod": "^4.5.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.162.0"
+  }
+}
